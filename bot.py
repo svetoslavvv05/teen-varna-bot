@@ -1,6 +1,7 @@
 import logging
 import json
 import os
+import re
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, ChatJoinRequestHandler, filters, ContextTypes
 
@@ -55,10 +56,15 @@ def save_rejected():
 
 def contains_age_and_city(text: str) -> bool:
     text = text.lower()
-    ages = ["18", "19", "20", "21", "22", "23", "24", "25"]
-    has_age = any(age in text for age in ages)
+    
+    # Търси 18-25 като отделни числа, дори да са залепени за букви (20г, 20години, 20., 20 години и т.н.)
+    age_pattern = r'\b(1[8-9]|2[0-5])\b'
+    has_age = bool(re.search(age_pattern, text))
+    
+    # Град
     cities = ["варна", "varna"]
     has_city = any(city in text for city in cities)
+    
     return has_age and has_city
 
 async def handle_join_request(update: Update, context: ContextTypes.DEFAULT_TYPE):
